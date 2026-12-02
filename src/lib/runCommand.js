@@ -667,16 +667,47 @@ async function runInstall(appDir) {
     })
 }
 
-async function installEnactTemplate() {
-    let cmd = `enact template install @enact/template-moonstone`;
-    return await _execAsync(cmd, (stdout, resolve, reject) => {
+async function installEnactTemplates() {
+    await installEnactTemplate('@enact/template-moonstone');
+    await installEnactTemplate('@enact/template-sandstone');
+
+    async function installEnactTemplate(template) {
+        const cmd = `enact template install ${template}`;
+        return await _execAsync(cmd, (stdout, resolve, reject) => {
         if (stdout) {
             resolve();
         } else {
             reject('npm : failed!');
         }
-    })
+    });
+    }
 }
+
+async function listEnactTemplates() {
+    const cmd = `enact template list`;
+    return await _execAsync(cmd, (stdout, resolve, reject) => {
+        if (stdout) {
+            resolve(parseTemplates(stdout));
+        } else {
+            reject('npm : failed!');
+        }
+    });
+
+    function parseTemplates(stdout) {
+        const availableTemplates = stdout.split(/\r?\n/);
+        // ignore the first
+        availableTemplates.shift(); // remove the first line which is a header
+        const templateNames = availableTemplates.map(template => {
+            let templateName = template.trim();
+            if (templateName.indexOf('(default)') !== -1){
+                templateName = templateName.replace(/\(default\).*/, '').trim();
+            }
+            return templateName;
+        });
+        return templateNames.filter(templateName => templateName !== '');
+    }
+}
+
 function addQuotes(name) {
     return name = "\"" + name + "\"";
 }
@@ -796,7 +827,8 @@ module.exports = {
     removeLibrary: removeLibrary,
     runInstall: runInstall,
     execAsync: _execAsync,
-    installEnactTemplate: installEnactTemplate,
+    installEnactTemplates: installEnactTemplates,
+    listEnactTemplates: listEnactTemplates,
     isInstalledService: isInstalledService,
     addEmulatorLauncher: addEmulatorLauncher,
     getLintResults: getLintResults,

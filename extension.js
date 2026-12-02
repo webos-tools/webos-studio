@@ -42,6 +42,7 @@ const extensionPath = __dirname;
 const inspectApp_ipk = require('./src/inspectApp_ipk');
 const ga4Util = require('./src/ga4Util');
 const { AutoUpdate } = require("./src/AutoUpdateConfig");
+const { listEnactTemplates } = require('./src/lib/runCommand');
 let apiObjArray = [];
 let apiObjArrayIndex = 0;
 let myStatusBarItem;
@@ -429,14 +430,14 @@ function activate(context) {
     context.subscriptions.push(serviceProvider, methodProvider, paramProvider, snippetServiceProvider, snippetMethodProvider, snippetParamProvider);
 
     context.subscriptions.push(
-        vscode.commands.registerCommand('webosose.projectWizard', () => {
+        vscode.commands.registerCommand('webosose.projectWizard', async () => {
             const panel = vscode.window.createWebviewPanel('Wizard', 'Create Project', vscode.ViewColumn.One, {
                 enableScripts: true,
                 localResourceRoots: [
                     vscode.Uri.file(extensionPath)
                 ]
             })
-
+            const enactTemplates = await listEnactTemplates();
             let apiLevel, deviceProfile, appType, appSubType, appTypeIndex, enactTemplate, htmlType, disposeFinish = false;
             let projectLocation, projectName, prop = {}, addWebOSlib = false;
             let checkAllValid, projectLocationValid;
@@ -455,7 +456,7 @@ function activate(context) {
                         deviceProfile = message.deviceProfile;
                         msg = 'Create Project';
                         panel.title = msg;
-                        panel.webview.html = getWebviewCreateProject(appTypeIndex, resource); // page2
+                        panel.webview.html = getWebviewCreateProject(appTypeIndex, resource, enactTemplates); // page2
                         break;
                     case 'Next':
                         appType = message.appType;
@@ -467,7 +468,7 @@ function activate(context) {
                             // Enact App type's sub Type is one of 'Sandstone' and 'Moonstone'
                             enactTemplate = appSubType.toLowerCase();
                         }
-                        panel.webview.html = getWebviewPropertyPage(appSubType, appTypeIndex, resource);
+                        panel.webview.html = getWebviewPropertyPage(appSubType, appTypeIndex, resource, enactTemplates);
                         break;
                     case 'Back':
                         htmlType = message.htmlType;
@@ -1652,7 +1653,7 @@ function getWebviewHome(resource) {
     </html>`
 }
 
-function getWebviewCreateProject(appTypeIndex, resource) {
+function getWebviewCreateProject(appTypeIndex, resource, enactTemplates) {
     const commonCssUri = resource + '/media/wizard/pageCommon.css';
     const commonExceptHomeCssUri = resource + '/media/wizard/pageCommonExceptHome.css';
     const cssUri = resource + '/media/wizard/pageCreateProject.css';
@@ -1674,6 +1675,7 @@ function getWebviewCreateProject(appTypeIndex, resource) {
     const noImg = resource + '/resources/wizard/no_image.svg';
     const moonstoneEnactappImg = resource + '/resources/wizard/moonstone_enactapp.png';
     const sandstoneEnactappImg = resource + '/resources/wizard/sandstone_enactapp.png';
+    const limestoneEnactappImg = resource + '/resources/wizard/limestone_enactapp.png';
     return `<!DOCTYPE HTML>
     <html lang="en">
     <head>
@@ -1688,7 +1690,8 @@ function getWebviewCreateProject(appTypeIndex, resource) {
             list-all-icon="${listAllIcon}" list-all-icon-hover="${listAllIconHover}" \
             list-right-icon="${listRightIcon}" list-right-icon-hover="${listRightIconHover}" \
             basic-webappimg="${basicWebappImg}" hosted-webappimg="${hostedWebappImg}" no-img="${noImg}" \
-            moonstone-enactappimg="${moonstoneEnactappImg}" sandstone-enactappimg="${sandstoneEnactappImg}" \
+            moonstone-enactappimg="${moonstoneEnactappImg}" sandstone-enactappimg="${sandstoneEnactappImg}" limestone-enactappimg="${limestoneEnactappImg}" \
+            enact-templates='${JSON.stringify(enactTemplates)}' \
             app-type-index="${appTypeIndex}">
         </script>
     </head>
@@ -1764,7 +1767,7 @@ module.exports = {
     deactivate
 }
 
-function getWebviewPropertyPage(appType, appTypeIndex, resource) {
+function getWebviewPropertyPage(appType, appTypeIndex, resource, enactTemplates) {
     const commonCssUri = resource + '/media/wizard/pageCommon.css';
     const commonExceptHomeCssUri = resource + '/media/wizard/pageCommonExceptHome.css';
     const cssUri = resource + '/media/wizard/pageProperty.css';
@@ -1797,6 +1800,7 @@ function getWebviewPropertyPage(appType, appTypeIndex, resource) {
             btn-right-icon="${btnRightIcon}" btn-right-icon-disabled="${btnRightIconDisabled}" \
             list-all-icon="${listAllIcon}" list-all-icon-hover="${listAllIconHover}" \
             list-right-icon="${listRightIcon}" list-right-icon-hover="${listRightIconHover}" \
+            enact-templates='${JSON.stringify(enactTemplates)}' \
             selected-type="${appType}" app-type-index="${appTypeIndex}" default-dir="${defaultDir}">
         </script>
     </head>

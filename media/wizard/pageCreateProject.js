@@ -27,6 +27,7 @@
     const noImg = document.currentScript.getAttribute('no-img');
     const moonstoneEnactappImg = document.currentScript.getAttribute('moonstone-enactappimg');
     const sandstoneEnactappImg = document.currentScript.getAttribute('sandstone-enactappimg');
+    const limestoneEnactappImg = document.currentScript.getAttribute('limestone-enactappimg');
 
     const theme = document.documentElement;
     theme.style.setProperty('--element-btn-left-icon',  'url(' + btnLeftIcon + ')');
@@ -40,8 +41,10 @@
 
     const webApp = ['Basic Web App', 'Hosted Web App', 'Web App Info'];
     const jsService = ['JS Service', 'JS Service Info'];
-    const enactApp = ['Sandstone', 'Moonstone'];
-    const all = ['Basic Web App', 'Hosted Web App', 'Web App Info', 'JS Service', 'JS Service Info', 'Sandstone', 'Moonstone'];
+    const enactApp = JSON.parse(document.currentScript.getAttribute('enact-templates'));
+    // const enactApp = ['Sandstone', 'Moonstone'];
+    //const all = ['Basic Web App', 'Hosted Web App', 'Web App Info', 'JS Service', 'JS Service Info', 'Sandstone', 'Moonstone'];
+    const all = ['Basic Web App', 'Hosted Web App', 'Web App Info', 'JS Service', 'JS Service Info', ...enactApp];
     const webAppSize = webApp.length;
     const jsServiceSize = jsService.length;
     const enactAppSize = enactApp.length;
@@ -140,12 +143,18 @@
             }
             appType = 'JS Service';
         } else if (enactApp.includes(text)) {
-            if (text === 'Moonstone') {
+            if (text === 'moonstone') {
                 appImg.src = moonstoneEnactappImg;
                 descriptionText = 'The set of components for an Enact-based application using moonstone library';
-            } else if (text === 'Sandstone') {
+            } else if (text === 'sandstone') {
                 appImg.src = sandstoneEnactappImg;
-                descriptionText = 'The set of components for an Enact-based application  using sandstone library';
+                descriptionText = 'The set of components for an Enact-based application using sandstone library';
+            } else if(text === 'limestone') {
+                appImg.src = limestoneEnactappImg;
+                descriptionText = 'The set of components for an Enact-based application using limestone library';
+            } else {
+                appImg.src = noImg;
+                descriptionText = 'A custom Enact-based application';
             }
             appType = 'Enact App';
         }
