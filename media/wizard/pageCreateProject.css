@@ -9,6 +9,7 @@
     left: 148px;
     top: 68px;
     background: #1F2021;
+    overflow-y: auto;
 }
 
 .page-create-middle-right {
