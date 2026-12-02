@@ -12,7 +12,7 @@ const path = require('path');
 const fs = require('fs');
 const { getDefaultDir } = require('./workspaceUtils');
 
-async function _getSimulatorVersion(title) {
+async function _getSimulator(title) {
     const simulatorDir = getSimulatorDirPath();
     const simulatorList = await getSimulatorList();
 
@@ -21,29 +21,31 @@ async function _getSimulatorVersion(title) {
         controller.addStep({
             title: title,
             placeholder: `Select webOS TV Version of Simulator (Location: ${simulatorDir})`,
-            items: simulatorList.map(simulator => simulator.name).map(label => ({ label }))
+            items: simulatorList.map((simulator) => ({ label: simulator.name })),
         });
         const results = await controller.start();
-        const simulatorName = results.shift().split('_');
-        return simulatorName[2];
+        const simulatorName = results.shift();
+        return simulatorList.find(
+            (simulator) => simulator.name === simulatorName,
+        );
     } else {
         return null;
     }
 }
 
-async function _runSimulator(selectedDir, selectedVersion, withParams) {
+async function _runSimulator(selectedDir, selectedSimulator, withParams) {
     const title = withParams ? 'Run Application on Simulator with Parameters' : 'Run Application on Simulator';
     const prompt = 'Enter Directory Path to Run';
     const appDir = selectedDir || await getAppDir(title, prompt);
-    const simulatorVersion = selectedVersion || await _getSimulatorVersion(title);
+    const simulator = selectedSimulator  || await _getSimulator(title);
     const params = withParams ? await getLaunchParams(title) : null;
 
     return new Promise((resolve, reject) => {
-        if (!simulatorVersion) {
+        if (!simulator) {
             const errMsg = 'webOS TV Simulator is not installed.';
             reject(errMsg);
         } else {
-            resolve({ appDir: appDir, simulatorVersion: simulatorVersion, params: params });
+            resolve({ appDir: appDir, simulator: simulator, params: params });
         }
     });
 }
@@ -66,15 +68,15 @@ function isEnactApp(appDir) {
 
 /**
  * @param {string} selectedDir directory path to run on the simulator
- * @param {string} selectedVersion webOS TV version of the simulator
+ * @param {object} selectedSimulator webOS simulator
  * @param {boolean} withParams whether to run an app with parameters or not
  */
-module.exports = function runSimulator(selectedDir = null, selectedVersion = null, withParams = null) {
+module.exports = function runSimulator(selectedDir = null, selectedSimulator = null, withParams = null) {
     require('../ga4Util').mpGa4Event("runSimulator", {category:"Commands"});
     getCurrentDeviceProfile()
             .then((data) => {
                 if (data === 'tv') {
-                    _runSimulator(selectedDir, selectedVersion, withParams)
+                    _runSimulator(selectedDir, selectedSimulator, withParams)
                         .then((obj) => {
                             //if path is not absolute path, change it to absolute path(workspace dir/obj.appDir)
                             //else just use obj.appDir
@@ -95,10 +97,10 @@ module.exports = function runSimulator(selectedDir = null, selectedVersion = nul
                                     return;
                                 }
                             }
-                            ares.launchSimulator(obj.appDir, obj.simulatorVersion, obj.params)
+                            ares.launchSimulator(obj.appDir, obj.simulator, obj.params)
                                 .then(() => {
                                     const paramsMsg = JSON.stringify(obj.params) === '{}' ? '' : ` with parameters ${JSON.stringify(obj.params)}`;
-                                    vscode.window.showInformationMessage(`Running ${obj.appDir} on webOS_TV_${obj.simulatorVersion}_Simulator${paramsMsg}.`);
+                                    vscode.window.showInformationMessage(`Running ${obj.appDir} on webOS_TV_${obj.simulator.version}_Simulator${paramsMsg}.`);
                                 }).catch((err) => {
                                     let errMsg = `Failed to run a simulator.`;
                                     if (err) errMsg = err;

@@ -5,7 +5,7 @@
 const vscode = require('vscode');
 const ares = require('./runCommand');
 const { getSimulatorDirPath } = require('./configUtils');
-const { getSimulatorVersionArray } = require('./workspaceUtils');
+const { getSimulatorInfoArray } = require('./workspaceUtils');
 const { checkCliVersion } = require('./configUtils');
 
 let deviceList = [];
@@ -173,15 +173,10 @@ async function getDefaultDevice() {
 async function _setSimulatorList() {
     try {
         const simulatorDir = getSimulatorDirPath();
-        const versionArray = await getSimulatorVersionArray(simulatorDir);
+        const infoArray = await getSimulatorInfoArray(simulatorDir);
 
-        if (versionArray && versionArray.length > 0) {
-            for (let i = 0; i < versionArray.length; i++) {
-                const data = {};
-                data.version = versionArray[i];
-                data.name = `webOS_TV_${versionArray[i]}_Simulator`;
-                simulatorList.push(data);
-            }
+        if (infoArray && infoArray.length > 0) {
+            simulatorList = infoArray;
             simulatorList.sort(_sortByName);
             return;
         } else {

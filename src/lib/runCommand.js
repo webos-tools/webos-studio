@@ -712,8 +712,8 @@ async function addEmulatorLauncher() {
     })
 }
 
-async function launchSimulator(appDir, version, params) {
-    if (!appDir || !version) {
+async function launchSimulator(appDir, simulator, params) {
+    if (!appDir || !simulator) {
         return Promise.reject('ares-launch --simulator: argument is not fulfilled.');
     }
 
@@ -723,10 +723,8 @@ async function launchSimulator(appDir, version, params) {
         const terminal = vscode.window.createTerminal(terminalName, os.type() == "Windows_NT" ? "${env:windir}\\System32\\cmd.exe" : null);
         const paramsStr = params ? `-p "${JSON.stringify(params).replace(/"/g, "'")}"` : "";
         const launchCmd = os.type() == "Windows_NT" ? 'ares-launch.cmd' : 'ares-launch';
-        const cmd = `${launchCmd} "${appDir.replace(/\\/g, '/')}" -s ${version} ${paramsStr}`;
-        const dirSimulator = 'webOS_TV_' + version + '_Simulator_1.4.1';
-        const sp = path.join(getSimulatorDirPath(), dirSimulator);
-        const cmd2 = cmd + ' -sp ' + sp;
+        const cmd = `${launchCmd} "${appDir.replace(/\\/g, '/')}" -s ${simulator.version} ${paramsStr}`;
+        const cmd2 = cmd + ' -sp ' + simulator.directoryPath;
         console.log(`runCommand: ${cmd2}`);
 
         terminal.sendText(cmd2, true);

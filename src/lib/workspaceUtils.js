@@ -155,30 +155,51 @@ function getAppId(appDir) {
     }
 }
 
-async function getSimulatorVersionArray(folderPath) {
+async function getSimulatorInfoArray(folderPath) {
     if (folderPath && fs.existsSync(folderPath) && fs.statSync(folderPath).isDirectory()) {
-        const versionArr = [];
+        const infoArr = [];
         try {
             const simulArr = await readdirAsync(folderPath);
             const simulatorPrefix = `webOS_TV_`;
 
             for (let i = 0; i < simulArr.length; i++) {
-                if (simulArr[i].indexOf(simulatorPrefix) === 0) {
+                const simul = simulArr[i];
+                if (simul.indexOf(simulatorPrefix) === 0) {
                     if (fs.statSync(path.resolve(folderPath, simulArr[i])).isDirectory()) {
                         // extract version of simulator directory
                         // ex) webOS_TV_22_Simulator_1.0.0
+                        const lastSeparatorIndex = simul.lastIndexOf("_");
+                        const name = simul.substring(0, lastSeparatorIndex);
                         const simulNameArr = simulArr[i].split('_');
-                        if (!versionArr.includes(simulNameArr[2])) {
-                            versionArr.push(simulNameArr[2]);
-                        }
+                        const info = {
+				              version: simulNameArr[2],
+				              directoryName: simul,
+				              directoryPath: path.resolve(folderPath, simul),
+				              name,
+				            };
+                        infoArr.push(info);
                     }
                 }
             }
+
+            const groupedByName = infoArr.reduce((acc, item) => {
+                if (!acc[item.name]) {
+                    acc[item.name] = [];
+                }
+                acc[item.name].push(item);
+                return acc;
+                }, {});
+
+            Object.values(groupedByName).forEach((group) => {
+                if (group.length > 1) {
+                    group.forEach((sim) => (sim.name = sim.directoryName));
+                }
+            });
         } catch (err) {
             console.error(err);
             throw err;
         }
-        return versionArr;
+        return infoArr;
     } else {
         return null;
     }
@@ -195,5 +216,5 @@ module.exports = {
     getAppId: getAppId,
     isAppDir: isAppDir,
     isAppFolder: isAppFolder,
-    getSimulatorVersionArray: getSimulatorVersionArray
+    getSimulatorInfoArray: getSimulatorInfoArray
 }
