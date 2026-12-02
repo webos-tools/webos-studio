@@ -126,9 +126,9 @@ const simulatorDirPath = getSimulatorDirPath();
 class Simulator {
     contextValue = 'simulator';
 
-    constructor(simulatorName, version) {
-        this.label = simulatorName;
-        this.version = version;
+    constructor(simulator) {
+        this.label = simulator.name;
+        this.simulator = simulator;
         this.iconPath = new vscode.ThemeIcon('device-desktop');
     }
 
@@ -176,8 +176,8 @@ class SimulatorProvider {
     async _getSimulatorList() {
         const array = [];
         const simulatorList = await getSimulatorList(true);
-        simulatorList.forEach((device) => {
-            array.push(new Simulator(device.name, device.version));
+        simulatorList.forEach((simulator) => {
+            array.push(new Simulator(simulator));
         });
         return array;
     }

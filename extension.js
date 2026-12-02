@@ -868,7 +868,7 @@ function activate(context) {
     );
     context.subscriptions.push(
         vscode.commands.registerCommand('webosSimulator.runApp', (simulator) => {
-            runSimulator(null, simulator.version);
+            runSimulator(null, simulator.simulator);
         })
     );
     context.subscriptions.push(vscode.commands.registerCommand('webosose.explorer.installApp', (file) => {
