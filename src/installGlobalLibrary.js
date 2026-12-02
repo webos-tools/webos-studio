@@ -3,7 +3,8 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 const vscode = require('vscode');
-let { addLibrary, installEnactTemplates, addEmulatorLauncher } = require('./lib/runCommand');
+let { addLibrary, addEmulatorLauncher } = require('./lib/runCommand');
+const { installEnactTemplates } = require('./lib/enactUtils');
 const util = require('util');
 const exec = util.promisify(require('child_process').exec);
 const notify = require('./lib/notificationUtils');

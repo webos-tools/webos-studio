@@ -42,7 +42,7 @@ const extensionPath = __dirname;
 const inspectApp_ipk = require('./src/inspectApp_ipk');
 const ga4Util = require('./src/ga4Util');
 const { AutoUpdate } = require("./src/AutoUpdateConfig");
-const { listEnactTemplates } = require('./src/lib/runCommand');
+const { listEnactTemplates } = require('./src/lib/enactUtils');
 let apiObjArray = [];
 let apiObjArrayIndex = 0;
 let myStatusBarItem;
