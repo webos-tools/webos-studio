@@ -93,7 +93,6 @@
             // create li element
             const li = document.createElement('li');
             
-            // add id attribute in li
             li.setAttribute('class','li-right');
             
             // add text node in li
