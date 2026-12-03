@@ -465,7 +465,6 @@ function activate(context) {
                         msg = 'Set ' + appSubType + ' of ' + appType + ' property';
                         panel.title = msg;
                         if (appType === 'Enact App') {
-                            // Enact App type's sub Type is one of 'Sandstone' and 'Moonstone'
                             enactTemplate = appSubType.toLowerCase();
                         }
                         panel.webview.html = getWebviewPropertyPage(appSubType, appTypeIndex, resource, enactTemplates);
