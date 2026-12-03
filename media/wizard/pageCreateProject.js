@@ -42,9 +42,8 @@
     const webApp = ['Basic Web App', 'Hosted Web App', 'Web App Info'];
     const jsService = ['JS Service', 'JS Service Info'];
     const enactApp = JSON.parse(document.currentScript.getAttribute('enact-templates'));
-    // const enactApp = ['Sandstone', 'Moonstone'];
-    //const all = ['Basic Web App', 'Hosted Web App', 'Web App Info', 'JS Service', 'JS Service Info', 'Sandstone', 'Moonstone'];
-    const all = ['Basic Web App', 'Hosted Web App', 'Web App Info', 'JS Service', 'JS Service Info', ...enactApp];
+    const enactAppCapitalized = enactApp.map(capitalizeFirstLetter);
+    const all = ['Basic Web App', 'Hosted Web App', 'Web App Info', 'JS Service', 'JS Service Info', ...enactAppCapitalized];
     const webAppSize = webApp.length;
     const jsServiceSize = jsService.length;
     const enactAppSize = enactApp.length;
@@ -59,6 +58,11 @@
         bigDiv.style.display = 'flex';
     }
     window.onload = onLoadEvent;
+
+    function capitalizeFirstLetter(str) {
+        if (!str) return "";
+        return str.charAt(0).toUpperCase() + str.slice(1);
+    }
 
     function select(ulEl, liEl, selectItem) {
         Array.from(ulEl.children).forEach(
@@ -98,7 +102,7 @@
             } else if (text === 'JS Service') {
                 textNode = document.createTextNode(jsService[i]);
             } else if (text === 'Enact App') {
-                textNode = document.createTextNode(enactApp[i]);
+                textNode = document.createTextNode(enactAppCapitalized[i]);
             } else {
                 textNode = document.createTextNode(all[i]);
             }
@@ -142,20 +146,22 @@
                 descriptionText = 'services.json, package.json for webOS JS service';
             }
             appType = 'JS Service';
-        } else if (enactApp.includes(text)) {
-            if (text === 'moonstone') {
+        } else if (enactAppCapitalized.includes(text)) {
+            if (text === 'Moonstone') {
                 appImg.src = moonstoneEnactappImg;
                 descriptionText = 'The set of components for an Enact-based application using moonstone library';
-            } else if (text === 'sandstone') {
+            } else if (text === 'Sandstone') {
                 appImg.src = sandstoneEnactappImg;
                 descriptionText = 'The set of components for an Enact-based application using sandstone library';
-            } else if(text === 'limestone') {
+            } else if(text === 'Limestone') {
                 appImg.src = limestoneEnactappImg;
                 descriptionText = 'The set of components for an Enact-based application using limestone library';
             } else {
                 appImg.src = noImg;
                 descriptionText = 'A custom Enact-based application';
             }
+            
+            appSubType = enactApp[enactAppCapitalized.indexOf(text)];
             appType = 'Enact App';
         }
         else {

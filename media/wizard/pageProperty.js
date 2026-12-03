@@ -70,8 +70,8 @@
     inputTitle.defaultValue = 'new app';
     inputUrl.defaultValue = 'http://developer.lge.com/';
 
-    //if (type === 'Moonstone' || type === 'Sandstone') {
     if (enactTemplates.includes(type)) {
+        propertyHeader.innerText =  type.charAt(0).toUpperCase() + type.slice(1);
         // Convert enact template to 'Basic Enact App'
         type = 'Basic Enact App';
     }

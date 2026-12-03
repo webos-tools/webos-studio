@@ -465,7 +465,7 @@ function activate(context) {
                         msg = 'Set ' + appSubType + ' of ' + appType + ' property';
                         panel.title = msg;
                         if (appType === 'Enact App') {
-                            enactTemplate = appSubType.toLowerCase();
+                            enactTemplate = appSubType;
                         }
                         panel.webview.html = getWebviewPropertyPage(appSubType, appTypeIndex, resource, enactTemplates);
                         break;
