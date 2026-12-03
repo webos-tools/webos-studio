@@ -26,7 +26,8 @@
     const listRightIcon = document.currentScript.getAttribute('list-right-icon');
     const listAllIconHover = document.currentScript.getAttribute('list-all-icon-hover');
     const listRightIconHover = document.currentScript.getAttribute('list-right-icon-hover');
-
+    const enactTemplates = JSON.parse(document.currentScript.getAttribute('enact-templates'));
+    
     let theme = document.querySelector(':root');
     theme.style.setProperty('--element-btn-left-icon',  "url(" + btnLeftIcon + ")");
     theme.style.setProperty('--element-btn-left-icon-disabled',  "url(" + btnLeftIconDisabled + ")");
@@ -69,7 +70,8 @@
     inputTitle.defaultValue = 'new app';
     inputUrl.defaultValue = 'http://developer.lge.com/';
 
-    if (type === 'Moonstone' || type === 'Sandstone') {
+    if (enactTemplates.includes(type)) {
+        propertyHeader.innerText =  type.charAt(0).toUpperCase() + type.slice(1);
         // Convert enact template to 'Basic Enact App'
         type = 'Basic Enact App';
     }

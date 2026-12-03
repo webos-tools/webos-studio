@@ -9,6 +9,7 @@
     left: 148px;
     top: 68px;
     background: #1F2021;
+    overflow-y: auto;
 }
 
 .page-create-middle-right {
@@ -28,6 +29,8 @@
     top: 16px;
     background: #ffffff33;
     border: 1px solid #ffffff80;
+    object-fit: cover;
+    object-position: top left;
 }
 
 .desc-title {
@@ -74,6 +77,8 @@
         Height: 239px;
         left: 24px;
         top: 24px;
+        object-fit: cover;
+        object-position: top left;
     }
 
     .desc-title {

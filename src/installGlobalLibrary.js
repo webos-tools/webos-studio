@@ -3,7 +3,8 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 const vscode = require('vscode');
-let { addLibrary, installEnactTemplate, addEmulatorLauncher } = require('./lib/runCommand');
+let { addLibrary, addEmulatorLauncher } = require('./lib/runCommand');
+const { installEnactTemplates } = require('./lib/enactUtils');
 const util = require('util');
 const exec = util.promisify(require('child_process').exec);
 const notify = require('./lib/notificationUtils');
@@ -59,7 +60,7 @@ async function installGlobalLibrary() {
                         await addLibrary(true, libraryList[i], pw);
                         await notify.showProgress(progress, 10, `${libraryList[i]} Global package adding Completed.`);
                     }
-                    await installEnactTemplate();
+                    await installEnactTemplates();
                     vscode.commands.executeCommand('webososeDevices.refreshList');
                     await notify.clearProgress(progress, `Success! All Package installed`);
                     vscode.commands.executeCommand('webos.updateProfile');
@@ -72,7 +73,7 @@ async function installGlobalLibrary() {
                     await addLibrary(true, libraryList[i]);
                     await notify.showProgress(progress, 10, `${libraryList[i]} Global package adding completed.`);
                 }
-                await installEnactTemplate();
+                await installEnactTemplates();
                 vscode.commands.executeCommand('webososeDevices.refreshList');
                 await notify.clearProgress(progress, `Success! All packages installed`);
                 vscode.commands.executeCommand('webos.updateProfile');

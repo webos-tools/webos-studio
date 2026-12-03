@@ -31,11 +31,6 @@ async function isEnactApp(appDir) {
     return Promise.resolve(false);
 }
 
-function getEnactPath() {
-    let cliPath = "";
-    return cliPath;
-}
-
 async function create(props, appDir) {
     if (!props || !appDir) {
         return Promise.reject('enact create: arguments are not fulfilled.')
@@ -75,24 +70,52 @@ async function pack(appDir, minify) {
     })
 }
 
-async function template() {
-    let cliPath = await getEnactPath(),
-        cmd = `${path.join(cliPath, 'enact template list')}`,
-        option = {};
-    return execAsync(cmd, option, (stdout, resolve, reject) => {
-        if (stdout.includes('Success')) {
+async function listEnactTemplates() {
+    const cmd = `enact template list`;
+    return await execAsync(cmd, (stdout, resolve, reject) => {
+        if (stdout) {
+            resolve(parseTemplates(stdout));
+        } else {
+            reject('npm : failed!');
+        }
+    });
+
+    function parseTemplates(stdout) {
+        const availableTemplates = stdout.split(/\r?\n/);
+        // ignore the first
+        availableTemplates.shift(); // remove the first line which is a header
+        const templateNames = availableTemplates.map(template => {
+            let templateName = template.trim();
+            if (templateName.indexOf('(default)') !== -1){
+                templateName = templateName.replace(/\(default\).*/, '').trim();
+            }
+            return templateName;
+        });
+        return templateNames.filter(templateName => templateName !== '');
+    }
+}
+
+async function installEnactTemplates() {
+    await installEnactTemplate('@enact/template-moonstone');
+    await installEnactTemplate('@enact/template-sandstone');
+
+    async function installEnactTemplate(template) {
+        const cmd = `enact template install ${template}`;
+        return await _execAsync(cmd, (stdout, resolve, reject) => {
+        if (stdout) {
             resolve();
         } else {
-            reject('enact template list: failed!');
+            reject('npm : failed!');
         }
-    })
+    });
+    }
 }
 
 module.exports = {
     isEnactApp: isEnactApp,
     getTemplateList: getTemplateList,
-    getEnactPath: getEnactPath,
     create: create,
     pack: pack,
-    template: template
+    listEnactTemplates: listEnactTemplates,
+    installEnactTemplates: installEnactTemplates
 }

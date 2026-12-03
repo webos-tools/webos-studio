@@ -667,16 +667,8 @@ async function runInstall(appDir) {
     })
 }
 
-async function installEnactTemplate() {
-    let cmd = `enact template install @enact/template-moonstone`;
-    return await _execAsync(cmd, (stdout, resolve, reject) => {
-        if (stdout) {
-            resolve();
-        } else {
-            reject('npm : failed!');
-        }
-    })
-}
+
+
 function addQuotes(name) {
     return name = "\"" + name + "\"";
 }
@@ -796,7 +788,6 @@ module.exports = {
     removeLibrary: removeLibrary,
     runInstall: runInstall,
     execAsync: _execAsync,
-    installEnactTemplate: installEnactTemplate,
     isInstalledService: isInstalledService,
     addEmulatorLauncher: addEmulatorLauncher,
     getLintResults: getLintResults,
