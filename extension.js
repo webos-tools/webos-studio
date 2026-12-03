@@ -479,7 +479,7 @@ function activate(context) {
                             appTypeIndex = message.appTypeIndex;
                             msg = 'Create Project';
                             panel.title = msg;
-                            panel.webview.html = getWebviewCreateProject(appTypeIndex, resource);
+                            panel.webview.html = getWebviewCreateProject(appTypeIndex, resource, enactTemplates);
                         }
                         break;
                     case 'CheckNavi':
@@ -492,7 +492,7 @@ function activate(context) {
                             }
                             msg = "Create Project";
                             panel.title = msg;
-                            panel.webview.html = getWebviewCreateProject(appTypeIndex, resource);
+                            panel.webview.html = getWebviewCreateProject(appTypeIndex, resource, enactTemplates);
                         }
                         break;
                     case 'ShowOpenDialog':
